@@ -3073,6 +3073,12 @@ ${F}`;sr({title:H?"Your Article Is Live":"Share This Article",body:[H?"Copy the 
     return { route, templateRoute, articleSlug: isArticle ? articleMatch[1] : '', anchor, interest: url.searchParams.get('area') || '' };
   }
 
+  function locationStateFor(path) {
+    const url = new URL(path.split('#')[0] || '/', 'https://offline.invalid');
+    const requestedRoute = url.pathname.replace(/\/$/, '') + '/';
+    return { route: bundle.pages[requestedRoute] || ARTICLE_PATH.test(requestedRoute) ? requestedRoute : '/404/' };
+  }
+
   function closeMenu(focus) {
     const button = host.querySelector('.menu-toggle');
     const nav = host.querySelector('#mobile-navigation');
@@ -3339,7 +3345,20 @@ ${F}`;sr({title:H?"Your Article Is Live":"Share This Article",body:[H?"Copy the 
     acceptedUrl = currentUrl();
   });
   window.addEventListener('hashchange', () => {
-    if (!HASH_MODE) return;
+    if (!HASH_MODE) {
+      // An old "#/about/" link opened while the site is already showing: move to the clean address.
+      if (window.location.hash.startsWith('#/')) {
+        const old = window.location.hash.slice(1);
+        if (locationStateFor(old).route !== currentRoute && window.InicioArticles?.confirmLeave && !window.InicioArticles.confirmLeave()) {
+          window.history.replaceState(null, '', acceptedUrl);
+          return;
+        }
+        window.history.replaceState(null, '', old);
+        render(false);
+        acceptedUrl = currentUrl();
+      }
+      return;
+    }
     // Browser Back and directly edited fragment URLs do not pass through the
     // editor's click guard. Keep the current article intact if leaving is declined.
     if (locationState().route !== currentRoute && window.InicioArticles?.confirmLeave && !window.InicioArticles.confirmLeave()) {
