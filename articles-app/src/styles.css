@@ -302,6 +302,6 @@ body.ia-no-scroll { overflow: hidden; }
 .ia-share-status.is-waiting, .ia-share-status.is-updating { border-color: var(--ia-orange); background: var(--ia-cream); color: #7a3c12; }
 
 /* On Sir's private admin pages the public call-to-action is not needed. */
-body.ia-admin-mode .site-header a[href="#/start-a-conversation/"],
-body.ia-admin-mode .mobile-nav a[href="#/start-a-conversation/"] { display: none !important; }
+body.ia-admin-mode .site-header a[href*="start-a-conversation/"],
+body.ia-admin-mode .mobile-nav a[href*="start-a-conversation/"] { display: none !important; }
 .ia-card-lead.ia-card-text .ia-card-body { align-self: stretch; }

@@ -1,7 +1,7 @@
 name: Publish Website
 
-# Builds the site plus one share page per published article (so LinkedIn shows the
-# article's own title and photo), and publishes it to GitHub Pages.
+# Builds the site with clean addresses (one page per address, images as files) plus one
+# page per published article (so LinkedIn shows its own title and photo), and publishes it.
 # Runs on every push, every few minutes to pick up newly published articles, and on demand.
 on:
   push:
