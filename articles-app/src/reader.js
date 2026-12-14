@@ -1,7 +1,7 @@
 import { Link as LinkIcon, MessageCircle, Mail, ArrowLeft, Clock } from 'lucide';
 import { h, icon, notice, formatDate, toast } from './dom.js';
 import { api, validSlug } from './api.js';
-import { articleHTML, readingMinutes, ensureFonts } from './render.js';
+import { articleHTML, readingMinutes } from './render.js';
 
 const useHash = () => location.hash.startsWith('#/') || !!document.getElementById('offline-site') || location.protocol === 'file:';
 
@@ -84,7 +84,6 @@ export function mountDetail(el, { cfg, sb }) {
       if (!alive) return;
       if (!a) return missing();
       const html = articleHTML(a.body);
-      ensureFonts(html);
       const prose = h('div', { className: 'ia-prose ia-reading-body' });
       prose.innerHTML = html;
       const url = shareUrl(a.slug, cfg);

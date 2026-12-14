@@ -2,7 +2,7 @@
 import { getSchema, getHTMLFromFragment } from '@tiptap/core';
 import { Node as PMNode } from '@tiptap/pm/model';
 import DOMPurify from 'dompurify';
-import { articleExtensions, GOOGLE_FONTS_URL } from './extensions.js';
+import { articleExtensions } from './extensions.js';
 
 let schema;
 function getArticleSchema() {
@@ -60,7 +60,7 @@ function hookPurify() {
       node.setAttribute('loading', 'lazy');
     }
     if (node.hasAttribute && node.hasAttribute('style')) {
-      // Only colours, fonts, sizes, alignment and spacing; nothing that loads anything.
+      // Only colours, sizes, alignment and spacing; nothing that loads anything.
       const style = node.getAttribute('style');
       if (/url\s*\(|expression|@import|javascript:/i.test(style)) node.removeAttribute('style');
     }
@@ -110,12 +110,3 @@ export function hasContent(body) {
   return text.length > 0 || !!media;
 }
 
-export function ensureFonts(html) {
-  if (!/Lora|Merriweather|Playfair|Source Sans/.test(html)) return;
-  if (document.querySelector('link[data-ia-fonts]')) return;
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = GOOGLE_FONTS_URL;
-  link.dataset.iaFonts = '';
-  document.head.append(link);
-}

@@ -7,7 +7,7 @@ import {
 } from 'lucide';
 import { h, icon, dialog, field, toast } from './dom.js';
 import {
-  FONT_FAMILIES, FONT_SIZES, TEXT_COLOURS, HIGHLIGHTS, LINE_HEIGHTS, PARAGRAPH_SPACING, IMAGE_SIZES,
+  FONT_SIZES, TEXT_COLOURS, HIGHLIGHTS, LINE_HEIGHTS, PARAGRAPH_SPACING, IMAGE_SIZES,
 } from './extensions.js';
 import { pickImage, uploadImage } from './images.js';
 import { isValidYoutubeUrl } from '@tiptap/extension-youtube';
@@ -155,9 +155,6 @@ export function buildToolbar(editor, { client, onFullscreen }) {
     { value: 'h4', label: 'Heading 3' },
   ], (v) => (v === 'p' ? chain().setParagraph().run() : chain().setHeading({ level: +v.slice(1) }).run()), () => headingValue(editor), 'ia-w-block');
 
-  const fontFamily = tbSelect('Font', FONT_FAMILIES, (v) => (v ? chain().setFontFamily(v).run() : chain().unsetFontFamily().run()),
-    () => editor.getAttributes('textStyle').fontFamily || '', 'ia-w-font');
-
   const fontSize = tbSelect('Text size', [{ value: '', label: 'Size' }, ...FONT_SIZES.map((s) => ({ value: s, label: s.replace('px', '') }))],
     (v) => (v ? chain().setFontSize(v).run() : chain().unsetFontSize().run()), () => editor.getAttributes('textStyle').fontSize || '', 'ia-w-size');
 
@@ -183,7 +180,7 @@ export function buildToolbar(editor, { client, onFullscreen }) {
       tbButton('Undo (Ctrl+Z)', Undo2, () => chain().undo().run(), null, () => !editor.can().undo()),
       tbButton('Redo (Ctrl+Shift+Z)', Redo2, () => chain().redo().run(), null, () => !editor.can().redo()),
     ),
-    group(blockType, fontFamily, fontSize),
+    group(blockType, fontSize),
     group(
       tbButton('Bold (Ctrl+B)', Bold, () => chain().toggleBold().run(), () => editor.isActive('bold')),
       tbButton('Italic (Ctrl+I)', Italic, () => chain().toggleItalic().run(), () => editor.isActive('italic')),
