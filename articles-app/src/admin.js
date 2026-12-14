@@ -6,9 +6,9 @@ import {
 } from 'lucide';
 import { h, icon, button, notice, field, dialog, toast, formatDate, timeAgo } from './dom.js';
 import { api, friendlyError, slugify, validSlug } from './api.js';
-import { articleExtensions, GOOGLE_FONTS_URL } from './extensions.js';
+import { articleExtensions } from './extensions.js';
 import { buildToolbar } from './toolbar.js';
-import { articleHTML, toDoc, hasContent, readingMinutes, ensureFonts, plainText } from './render.js';
+import { articleHTML, toDoc, hasContent, readingMinutes, plainText } from './render.js';
 import { pickImage, uploadImage } from './images.js';
 import { renderLogin } from './login.js';
 import { shareUrl } from './reader.js';
@@ -219,7 +219,7 @@ export function mountAdmin(el, { cfg, sb, registerDirty }) {
     const surface = h('div', { className: 'ia-surface ia-prose' });
     editor = new Editor({
       element: surface,
-      extensions: articleExtensions({ placeholder: Placeholder.configure({ placeholder: 'Start writing your article… Use the toolbar above for headings, fonts, colours, images and more.' }) }).concat(CharacterCount),
+      extensions: articleExtensions({ placeholder: Placeholder.configure({ placeholder: 'Start writing your article… Use the toolbar above for headings, sizes, colours, images and more.' }) }).concat(CharacterCount),
       content: toDoc(article.body),
       editorProps: {
         attributes: { 'aria-label': 'Article content', spellcheck: 'true' },
@@ -274,8 +274,6 @@ export function mountAdmin(el, { cfg, sb, registerDirty }) {
         editor.commands.focus();
       },
     });
-    const fontsLink = document.querySelector('link[data-ia-fonts]') || h('link', { rel: 'stylesheet', href: GOOGLE_FONTS_URL, dataset: { iaFonts: '' } });
-    if (!fontsLink.isConnected) document.head.append(fontsLink);
 
     const updateCount = () => {
       const words = editor.storage.characterCount.words();
@@ -478,7 +476,6 @@ export function mountAdmin(el, { cfg, sb, registerDirty }) {
     function preview() {
       const a = collect();
       const html = articleHTML(a.body);
-      ensureFonts(html);
       const prose = h('div', { className: 'ia-prose ia-reading-body' });
       prose.innerHTML = html;
       const box = h('div', { className: 'ia-preview', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Preview' }, [
@@ -530,17 +527,23 @@ export function mountAdmin(el, { cfg, sb, registerDirty }) {
 
     shell.append(tools.el, h('div', { className: 'ia-page' }, [coverBox, titleIn, excerptIn, surface]));
 
-    render(
-      h('div', { className: 'ia-editor-top' }, [
+    const topBar = h('div', { className: 'ia-editor-top' }, [
         button('All Articles', () => { if (okToLeave()) dashboard(); }, { variant: 'ghost', iconNode: ArrowLeft }),
         statusChip,
         actions,
-      ]),
+      ]);
+    render(
+      topBar,
       feedback,
       shell,
       h('div', { className: 'ia-editor-foot' }, [counter, more]),
       settings,
     );
+    // Keep the formatting bar just under the Save/Publish bar, whatever its height.
+    if ('ResizeObserver' in window && topBar.parentElement) {
+      const host = topBar.parentElement;
+      new ResizeObserver(() => host.style.setProperty('--ia-top-h', `${topBar.offsetHeight}px`)).observe(topBar);
+    }
     drawActions();
     updateCount();
     requestAnimationFrame(() => { autosize(titleIn); autosize(excerptIn); });

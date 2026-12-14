@@ -3,7 +3,7 @@
 import { Extension } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import { Blockquote } from '@tiptap/extension-blockquote';
-import { TextStyle, Color, FontFamily, FontSize } from '@tiptap/extension-text-style';
+import { TextStyle, Color, FontSize } from '@tiptap/extension-text-style';
 import { Highlight } from '@tiptap/extension-highlight';
 import { TextAlign } from '@tiptap/extension-text-align';
 import { Image } from '@tiptap/extension-image';
@@ -13,23 +13,6 @@ import { Subscript } from '@tiptap/extension-subscript';
 import { Superscript } from '@tiptap/extension-superscript';
 import { Youtube } from '@tiptap/extension-youtube';
 import { Typography } from '@tiptap/extension-typography';
-
-export const FONT_FAMILIES = [
-  { label: 'Site Default', value: '' },
-  { label: 'Lora (Serif)', value: 'Lora, Georgia, serif' },
-  { label: 'Merriweather (Serif)', value: 'Merriweather, Georgia, serif' },
-  { label: 'Playfair Display', value: '"Playfair Display", Georgia, serif' },
-  { label: 'Source Sans', value: '"Source Sans 3", Arial, sans-serif' },
-  { label: 'Georgia', value: 'Georgia, serif' },
-  { label: 'Arial', value: 'Arial, Helvetica, sans-serif' },
-  { label: 'Typewriter', value: '"Courier New", Courier, monospace' },
-];
-
-export const GOOGLE_FONTS_URL =
-  'https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400;1,700' +
-  '&family=Merriweather:ital,wght@0,400;0,700;1,400;1,700' +
-  '&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700' +
-  '&family=Source+Sans+3:ital,wght@0,400;0,700;1,400;1,700&display=swap';
 
 export const FONT_SIZES = ['14px', '16px', '18px', '20px', '24px', '28px', '32px', '40px', '48px'];
 
@@ -207,7 +190,6 @@ export function articleExtensions({ placeholder } = {}) {
     StyledBlockquote,
     TextStyle,
     Color,
-    FontFamily,
     FontSize,
     Highlight.configure({ multicolor: true }),
     TextAlign.configure({ types: ['heading', 'paragraph'] }),

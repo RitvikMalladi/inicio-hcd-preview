@@ -82,7 +82,7 @@ export function renderLogin({ sb, onSignedIn, message }) {
     h('p', { className: 'ia-eyebrow ia-on-dark', text: 'Inicio HCD' }),
     h('h2', { text: 'Your Articles, Your Voice.' }),
     h('ul', { className: 'ia-login-points' }, [
-      h('li', {}, [icon(PenLine, 18), h('span', { text: 'Write with headings, fonts, colours and more' })]),
+      h('li', {}, [icon(PenLine, 18), h('span', { text: 'Write with headings, text sizes, colours and more' })]),
       h('li', {}, [icon(ImageIcon, 18), h('span', { text: 'Add photos, videos and tables' })]),
       h('li', {}, [icon(Share2, 18), h('span', { text: 'Publish and share the link on LinkedIn' })]),
       h('li', {}, [icon(ShieldCheck, 18), h('span', { text: 'Drafts stay private until you publish' })]),
