@@ -53,3 +53,9 @@ These two values are meant to be public; the table rules in `setup.sql` keep dra
 - **Save draft** keeps it private. **Preview** shows how it will look. **Publish article** puts it live.
 - **Copy reader link** gives the public link to paste in his LinkedIn post. Anyone can open it without logging in.
 - **Unpublish** takes it down. The draft stays.
+
+## Step 2: Rich articles and photos
+
+Run `supabase/002_rich_articles.sql` once in the SQL Editor (New query, paste, Run). It lets articles hold fonts, colours, photos, videos and tables, adds a cover photo to each article, and creates the `article-images` photo storage. Only the admin account can upload photos; anyone can view them. It is safe to run again. (Already run on the inicio-hcd-website project.)
+
+The editor itself lives in `articles-app/`. To change it, edit files in `articles-app/src/`, then run `npm install` and `npm run build` inside `articles-app/`. The build places the editor inside `index.html`.
