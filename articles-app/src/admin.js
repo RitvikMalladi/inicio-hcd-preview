@@ -11,7 +11,7 @@ import { buildToolbar } from './toolbar.js';
 import { articleHTML, toDoc, hasContent, readingMinutes, ensureFonts, plainText } from './render.js';
 import { pickImage, uploadImage } from './images.js';
 import { renderLogin } from './login.js';
-import { articleUrl } from './reader.js';
+import { shareUrl } from './reader.js';
 
 const BACKUP_PREFIX = 'inicio-article-backup:';
 
@@ -206,7 +206,7 @@ export function mountAdmin(el, { cfg, sb, registerDirty }) {
       if (!f) return;
       toast('Uploading cover image…', 'info');
       try {
-        article.cover_image_url = await uploadImage(db, f);
+        article.cover_image_url = await uploadImage(db, f, { jpeg: true }); // JPG so LinkedIn can show it
         drawCover();
         markDirty();
       } catch (e) {
@@ -416,8 +416,37 @@ export function mountAdmin(el, { cfg, sb, registerDirty }) {
       }
     }
 
+    // Tells Sir whether LinkedIn will already show this article's own title and photo.
+    function previewStatus(url) {
+      const el = h('p', { className: 'ia-share-status is-checking', role: 'status', text: 'Checking the LinkedIn preview…' });
+      if (!/^https:\/\//.test(url)) { el.hidden = true; return el; }
+      const want = published.find((p) => p.id === article.id)?.updated_at;
+      let tries = 0;
+      const check = async () => {
+        if (tries > 0 && !el.isConnected) return;
+        tries += 1;
+        let state = 'waiting';
+        try {
+          const r = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+          if (r.ok) {
+            const v = ((await r.text()).match(/name="ia-version" content="([^"]*)"/) || [])[1];
+            state = !want || (v && new Date(v).getTime() >= new Date(want).getTime()) ? 'ready' : 'updating';
+          }
+        } catch {}
+        el.className = `ia-share-status is-${state}`;
+        el.textContent = state === 'ready'
+          ? 'LinkedIn Preview Ready: your post will show this article\'s title, summary and cover photo.'
+          : state === 'updating'
+            ? 'Updating the LinkedIn preview with your latest changes. This usually takes 5 to 15 minutes. Posts you already shared keep their old preview.'
+            : 'Preparing the LinkedIn preview with this article\'s title and photo. This usually takes 5 to 15 minutes. You can copy the link now, but for the best preview, post on LinkedIn once this says Ready.';
+        if (state !== 'ready' && tries < 60) setTimeout(check, 30000);
+      };
+      setTimeout(check, 50);
+      return el;
+    }
+
     function shareDialog(justPublished) {
-      const url = articleUrl(article.slug, cfg);
+      const url = shareUrl(article.slug, cfg);
       const input = h('input', { type: 'text', readOnly: true, value: url, onFocus: (e) => e.target.select() });
       const copy = async () => {
         try {
@@ -435,6 +464,7 @@ export function mountAdmin(el, { cfg, sb, registerDirty }) {
         body: [
           justPublished ? 'Copy the link and add it to your LinkedIn post. Anyone can open it without signing in.' : 'Anyone can open this link without signing in.',
           field('Article Link', input),
+          previewStatus(url),
         ],
         actions: [
           { label: 'Close', value: null },

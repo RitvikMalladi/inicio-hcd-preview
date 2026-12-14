@@ -20,6 +20,12 @@ export function articleUrl(slug, cfg) {
   }
   return u.href;
 }
+// The link people share. It points at a small page that carries the article's own title,
+// summary and photo for LinkedIn and others, and then opens the article.
+export function shareUrl(slug, cfg) {
+  if (cfg?.siteUrl && /^https:\/\//.test(cfg.siteUrl)) return `${cfg.siteUrl.replace(/\/?$/, '/')}a/${slug}/`;
+  return articleUrl(slug, cfg);
+}
 const hrefFor = (slug) => (useHash() ? `#/articles/${slug}/` : `/articles/${slug}/`);
 const listHref = () => (useHash() ? '#/articles/' : '/articles/');
 
@@ -81,7 +87,7 @@ export function mountDetail(el, { cfg, sb }) {
       ensureFonts(html);
       const prose = h('div', { className: 'ia-prose ia-reading-body' });
       prose.innerHTML = html;
-      const url = articleUrl(a.slug, cfg);
+      const url = shareUrl(a.slug, cfg);
       const shareText = `${a.title}\n\n${url}`;
       const copy = async () => {
         try {
