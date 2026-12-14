@@ -32,7 +32,7 @@ insert into public.inicio_article_admins (user_id)
 
 ## 4. Allow the website address
 
-**Authentication → URL Configuration → Site URL**: `https://ritvikmalladi.github.io/inicio-hcd-preview/`
+**Authentication → URL Configuration → Site URL**: `https://iniciohcd.com/`
 (change this when the site moves to its own domain).
 
 ## 5. Put the two public keys in the website
