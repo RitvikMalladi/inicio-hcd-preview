@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 const OUT = process.argv[2] || '_site';
-const SITE = (process.env.SITE_URL || 'https://ritvikmalladi.github.io/inicio-hcd-preview/').replace(/\/?$/, '/');
+const SITE = (process.env.SITE_URL || 'https://iniciohcd.com/').replace(/\/?$/, '/');
 const SB = process.env.SUPABASE_URL || 'https://eccfmbebgmeacqarjlpf.supabase.co';
 const KEY = process.env.SUPABASE_KEY || 'sb_publishable_MvI3RH3BhXvzXdBHfby-Ww_amifTEuK'; // public read-only key
 const VERSION = 'share-pages-1';
