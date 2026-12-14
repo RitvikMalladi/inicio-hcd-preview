@@ -1,7 +1,17 @@
-import { Link as LinkIcon, MessageCircle, Mail, ArrowLeft, Clock } from 'lucide';
+import { Link as LinkIcon, MessageCircle, Mail, ArrowLeft, ArrowRight, Clock } from 'lucide';
 import { h, icon, notice, formatDate, toast } from './dom.js';
 import { api, validSlug } from './api.js';
-import { articleHTML, readingMinutes } from './render.js';
+import { articleHTML, readingMinutes, plainText } from './render.js';
+
+// A taste of the article for cards that have no photo.
+function teaser(a, max = 320) {
+  let t = '';
+  try { t = plainText(a.body); } catch { t = ''; }
+  if (a.excerpt && t.startsWith(a.excerpt)) t = t.slice(a.excerpt.length).trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 40)).replace(/[\s,.;:–-]+$/, '')}…`;
+}
 
 const useHash = () => location.hash.startsWith('#/') || !!document.getElementById('offline-site') || location.protocol === 'file:';
 
@@ -48,15 +58,21 @@ export function mountIndex(el, { cfg, sb }) {
       if (!rows.length) return el.replaceChildren(emptyState());
       el.replaceChildren(
         h('div', { className: 'ia-cards' }, rows.map((a, i) =>
-          h('article', { className: `ia-card${i === 0 && rows.length > 2 ? ' ia-card-lead' : ''}` }, [
-            h('a', { href: hrefFor(a.slug), className: 'ia-card-media', tabIndex: -1, 'aria-hidden': 'true' }, [
-              a.cover_image_url ? h('img', { src: a.cover_image_url, alt: '', loading: 'lazy' }) : h('span', { className: 'ia-card-media-empty' }),
-            ]),
+          h('article', { className: `ia-card${i === 0 && rows.length !== 2 ? ' ia-card-lead' : ''}${a.cover_image_url ? '' : ' ia-card-text'}` }, [
+            a.cover_image_url
+              ? h('a', { href: hrefFor(a.slug), className: 'ia-card-media', tabIndex: -1, 'aria-hidden': 'true' }, [
+                h('img', { src: a.cover_image_url, alt: '', loading: 'lazy' }),
+              ])
+              : null,
             h('div', { className: 'ia-card-body' }, [
-              h('p', { className: 'ia-card-date', text: formatDate(a.published_at) }),
+              h('p', { className: 'ia-card-date', text: `${formatDate(a.published_at)} · ${readingMinutes(a.body)} min read` }),
               h('h2', {}, [h('a', { href: hrefFor(a.slug), text: a.title })]),
               a.excerpt ? h('p', { className: 'ia-card-excerpt', text: a.excerpt }) : null,
-              h('p', { className: 'ia-card-author', text: a.author_name }),
+              !a.cover_image_url && teaser(a) ? h('p', { className: 'ia-card-teaser', text: teaser(a) }) : null,
+              h('div', { className: 'ia-card-foot' }, [
+                h('p', { className: 'ia-card-author', text: a.author_name }),
+                h('a', { href: hrefFor(a.slug), className: 'ia-card-more', 'aria-label': `Read ${a.title}` }, [h('span', { text: 'Read Article' }), icon(ArrowRight, 16)]),
+              ]),
             ]),
           ]),
         )),

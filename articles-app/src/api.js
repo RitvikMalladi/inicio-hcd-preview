@@ -114,7 +114,7 @@ export function friendlyError(e) {
 export function api(sb) {
   return {
     async published() {
-      return must(await sb.from('inicio_published_articles').select(LIST_FIELDS).order('published_at', { ascending: false }).limit(100)) || [];
+      return must(await sb.from('inicio_published_articles').select(LIST_FIELDS + ',body').order('published_at', { ascending: false }).limit(100)) || [];
     },
     async article(slug) {
       return must(await sb.from('inicio_published_articles').select(LIST_FIELDS + ',body').eq('slug', slug).maybeSingle());

@@ -18,6 +18,8 @@ const BACKUP_PREFIX = 'inicio-article-backup:';
 export function mountAdmin(el, { cfg, sb, registerDirty }) {
   const db = api(sb);
   let alive = true;
+  // Sir's private pages: hide the public "Start A Conversation" button in the menu.
+  document.body.classList.add('ia-admin-mode');
   let drafts = [];
   let published = [];
   let editor = null;
@@ -588,6 +590,7 @@ export function mountAdmin(el, { cfg, sb, registerDirty }) {
 
   return () => {
     alive = false;
+    document.body.classList.remove('ia-admin-mode');
     authSub?.unsubscribe();
     window.removeEventListener('beforeunload', beforeUnload);
     if (editor) editor.destroy();
