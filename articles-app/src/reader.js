@@ -13,7 +13,8 @@ function teaser(a, max = 320) {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 40)).replace(/[\s,.;:–-]+$/, '')}…`;
 }
 
-const useHash = () => location.hash.startsWith('#/') || !!document.getElementById('offline-site') || location.protocol === 'file:';
+// Clean addresses (/articles/<slug>/) everywhere except when the site is opened straight from a file.
+const useHash = () => location.protocol === 'file:';
 
 export function articleUrl(slug, cfg) {
   const u = new URL(location.href);
@@ -30,10 +31,10 @@ export function articleUrl(slug, cfg) {
   }
   return u.href;
 }
-// The link people share. It points at a small page that carries the article's own title,
-// summary and photo for LinkedIn and others, and then opens the article.
+// The link people share: the article's own address. Its page carries the article's title,
+// summary and photo for LinkedIn and others (built by share/build-share-pages.mjs).
 export function shareUrl(slug, cfg) {
-  if (cfg?.siteUrl && /^https:\/\//.test(cfg.siteUrl)) return `${cfg.siteUrl.replace(/\/?$/, '/')}a/${slug}/`;
+  if (cfg?.siteUrl && /^https:\/\//.test(cfg.siteUrl)) return `${cfg.siteUrl.replace(/\/?$/, '/')}articles/${slug}/`;
   return articleUrl(slug, cfg);
 }
 const hrefFor = (slug) => (useHash() ? `#/articles/${slug}/` : `/articles/${slug}/`);

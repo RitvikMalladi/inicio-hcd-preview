@@ -61,6 +61,7 @@ export function dialog({ title, body, actions }) {
       backdrop.remove();
       document.removeEventListener('keydown', onKey, true);
       window.removeEventListener('hashchange', onLeave);
+      window.removeEventListener('inicio:route', onLeave);
       prev?.focus?.();
       resolve(v);
     };
@@ -86,6 +87,7 @@ export function dialog({ title, body, actions }) {
     document.body.append(backdrop);
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('hashchange', onLeave);
+    window.addEventListener('inicio:route', onLeave);
     (box.querySelector('input,textarea,select') || box.querySelector('.ia-dialog-actions button:last-child'))?.focus();
   });
 }
