@@ -279,3 +279,7 @@ body.ia-no-scroll { overflow: hidden; }
   .ia-tb-group { flex: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ia-card, .ia-toast, .ia-btn { transition: none; } .ia-spinner { animation-duration: 2s; } }
+
+.ia-share-status { margin: 4px 0 0; padding: 12px 14px; border-radius: 8px; font-size: .9rem; line-height: 1.55; border-left: 4px solid #9db7a8; background: #f3f6f4; color: #2c463c; }
+.ia-share-status.is-ready { border-color: var(--ia-green); background: #eaf6ef; color: #135b40; font-weight: 650; }
+.ia-share-status.is-waiting, .ia-share-status.is-updating { border-color: var(--ia-orange); background: var(--ia-cream); color: #7a3c12; }

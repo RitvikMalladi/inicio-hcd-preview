@@ -17,7 +17,7 @@ async function loadBitmap(file) {
   });
 }
 
-export async function prepareImage(file) {
+export async function prepareImage(file, { jpeg = false } = {}) {
   if (!file || !OK_TYPES.includes(file.type)) throw new Error('Please choose a JPG, PNG, WebP or GIF image.');
   if (file.size > MAX_INPUT) throw new Error('This image is larger than 15 MB. Please choose a smaller one.');
   if (file.type === 'image/gif') return { blob: file, ext: 'gif' }; // keep animation
@@ -35,14 +35,15 @@ export async function prepareImage(file) {
   }
   ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
   const type = 'image/webp';
+  if (jpeg) return { blob: await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.86)), ext: 'jpg' };
   const blob = await new Promise((r) => canvas.toBlob(r, type, 0.85));
   if (blob && blob.type === type) return { blob, ext: 'webp' };
   const jpg = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.86));
   return { blob: jpg, ext: 'jpg' };
 }
 
-export async function uploadImage(client, file) {
-  const { blob, ext } = await prepareImage(file);
+export async function uploadImage(client, file, opts) {
+  const { blob, ext } = await prepareImage(file, opts);
   const typed = new File([blob], `${uid()}.${ext}`, { type: blob.type || `image/${ext}` });
   return client.upload(typed, typed.name);
 }

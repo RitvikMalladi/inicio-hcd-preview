@@ -1,0 +1,64 @@
+name: Publish Website
+
+# Builds the site plus one share page per published article (so LinkedIn shows the
+# article's own title and photo), and publishes it to GitHub Pages.
+# Runs on every push, every few minutes to pick up newly published articles, and on demand.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.site.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: site
+        run: node share/build-share-pages.mjs _site
+        env:
+          FORCE_DEPLOY: ${{ github.event_name != 'schedule' }}
+      - if: steps.site.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      # GitHub pauses scheduled jobs after 60 days without commits. Leave a small
+      # commit every 50 days so new articles keep getting their share pages.
+      - name: Keep the schedule switched on
+        if: github.event_name == 'schedule'
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt $(( 50 * 86400 )) ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898277+github-actions[bot]@users.noreply.github.com"
+            date -u +%Y-%m-%d > share/.keepalive
+            git add share/.keepalive
+            git commit -m "Keep scheduled article updates switched on"
+            git push
+          fi
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
