@@ -1,0 +1,125 @@
+import { Link as LinkIcon, MessageCircle, Mail, ArrowLeft, Clock } from 'lucide';
+import { h, icon, notice, formatDate, toast } from './dom.js';
+import { api, validSlug } from './api.js';
+import { articleHTML, readingMinutes, ensureFonts } from './render.js';
+
+const useHash = () => location.hash.startsWith('#/') || !!document.getElementById('offline-site') || location.protocol === 'file:';
+
+export function articleUrl(slug, cfg) {
+  const u = new URL(location.href);
+  u.search = '';
+  if (u.protocol === 'file:' && cfg?.siteUrl) {
+    const s = new URL(cfg.siteUrl);
+    s.hash = `/articles/${slug}/`;
+    return s.href;
+  }
+  if (useHash()) u.hash = `/articles/${slug}/`;
+  else {
+    u.pathname = `/articles/${slug}/`;
+    u.hash = '';
+  }
+  return u.href;
+}
+const hrefFor = (slug) => (useHash() ? `#/articles/${slug}/` : `/articles/${slug}/`);
+const listHref = () => (useHash() ? '#/articles/' : '/articles/');
+
+function emptyState() {
+  return h('div', { className: 'ia-empty ia-empty-public' }, [
+    h('h2', { text: 'New perspectives are on their way.' }),
+    h('p', { text: 'Articles on business performance, leadership and the way organisations work will appear here as they are published.' }),
+    h('a', { href: useHash() ? '#/contact/' : '/contact/', className: 'ia-text-link', text: 'Tell us about your business' }),
+  ]);
+}
+
+export function mountIndex(el, { cfg, sb }) {
+  let alive = true;
+  (async () => {
+    if (!cfg.ready) return el.replaceChildren(emptyState());
+    el.replaceChildren(notice('Loading articles…'));
+    try {
+      const rows = await api(sb).published();
+      if (!alive) return;
+      if (!rows.length) return el.replaceChildren(emptyState());
+      el.replaceChildren(
+        h('div', { className: 'ia-cards' }, rows.map((a, i) =>
+          h('article', { className: `ia-card${i === 0 && rows.length > 2 ? ' ia-card-lead' : ''}` }, [
+            h('a', { href: hrefFor(a.slug), className: 'ia-card-media', tabIndex: -1, 'aria-hidden': 'true' }, [
+              a.cover_image_url ? h('img', { src: a.cover_image_url, alt: '', loading: 'lazy' }) : h('span', { className: 'ia-card-media-empty' }),
+            ]),
+            h('div', { className: 'ia-card-body' }, [
+              h('p', { className: 'ia-card-date', text: formatDate(a.published_at) }),
+              h('h2', {}, [h('a', { href: hrefFor(a.slug), text: a.title })]),
+              a.excerpt ? h('p', { className: 'ia-card-excerpt', text: a.excerpt }) : null,
+              h('p', { className: 'ia-card-author', text: a.author_name }),
+            ]),
+          ]),
+        )),
+      );
+    } catch {
+      if (alive) el.replaceChildren(notice('Articles could not be loaded. Please check your connection and try again.', 'error'));
+    }
+  })();
+  return () => { alive = false; };
+}
+
+export function mountDetail(el, { cfg, sb }) {
+  let alive = true;
+  const slug = el.dataset.articleSlug || '';
+  const back = () => h('a', { href: listHref(), className: 'ia-back' }, [icon(ArrowLeft, 17), h('span', { text: 'All Articles' })]);
+  const missing = () => el.replaceChildren(back(), h('div', { className: 'ia-empty ia-empty-public' }, [
+    h('h1', { text: 'This article is not available.' }),
+    h('p', { text: 'It may no longer be published. You can explore the latest articles instead.' }),
+  ]));
+  (async () => {
+    if (!cfg.ready || !validSlug(slug)) return missing();
+    el.replaceChildren(notice('Loading article…'));
+    try {
+      const a = await api(sb).article(slug);
+      if (!alive) return;
+      if (!a) return missing();
+      const html = articleHTML(a.body);
+      ensureFonts(html);
+      const prose = h('div', { className: 'ia-prose ia-reading-body' });
+      prose.innerHTML = html;
+      const url = articleUrl(a.slug, cfg);
+      const shareText = `${a.title}\n\n${url}`;
+      const copy = async () => {
+        try {
+          await navigator.clipboard.writeText(url);
+          toast('Link copied.');
+        } catch {
+          window.prompt('Copy this link:', url);
+        }
+      };
+      const shareLink = (label, iconNode, href) => h('a', { className: 'ia-share-btn', href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': label, title: label }, [iconNode ? icon(iconNode, 18) : h('span', { className: 'ia-in', text: 'in' })]);
+      el.replaceChildren(
+        back(),
+        h('article', { className: 'ia-reading' }, [
+          a.cover_image_url ? h('img', { className: 'ia-reading-cover', src: a.cover_image_url, alt: a.cover_image_alt || '' }) : null,
+          h('h1', { className: 'ia-reading-title', text: a.title }),
+          a.excerpt ? h('p', { className: 'ia-reading-excerpt', text: a.excerpt }) : null,
+          h('p', { className: 'ia-reading-byline' }, [
+            h('strong', { text: a.author_name }),
+            h('span', { text: ` · ${formatDate(a.published_at)} · ` }),
+            icon(Clock, 15),
+            h('span', { text: ` ${readingMinutes(a.body)} min read` }),
+          ]),
+          prose,
+          h('div', { className: 'ia-share' }, [
+            h('p', { text: 'Share This Article' }),
+            h('div', { className: 'ia-share-row' }, [
+              h('button', { type: 'button', className: 'ia-share-btn', onClick: copy, 'aria-label': 'Copy link', title: 'Copy link' }, [icon(LinkIcon, 18)]),
+              shareLink('Share on LinkedIn', null, 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(shareText)),
+              shareLink('Share on WhatsApp', MessageCircle, 'https://wa.me/?text=' + encodeURIComponent(shareText)),
+              shareLink('Share by email', Mail, `mailto:?subject=${encodeURIComponent(a.title)}&body=${encodeURIComponent(url)}`),
+            ]),
+          ]),
+        ]),
+      );
+      document.title = `${a.title} | Inicio HCD`;
+    } catch {
+      if (alive) el.replaceChildren(back(), notice('The article could not be loaded. Please check your connection and try again.', 'error'));
+    }
+  })();
+  return () => { alive = false; };
+}
