@@ -23,6 +23,10 @@ const VERSION = 'site-2';
 const DEFAULT_IMAGE = `${SITE}share/og-default.jpg`;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const PRIVATE = new Set(['/admin/', '/404/', '/_article/']);
+// Under construction: while true, every public address shows share/under-construction.html
+// and search engines are told to stay away. /admin/ keeps working so articles can still be written.
+// Set to false to show the full website again.
+const UNDER_CONSTRUCTION = true;
 const SITE_DESC = 'Inicio HCD helps owner-led businesses build robust processes, capable people and scalable performance.';
 
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -162,7 +166,7 @@ write(join(OUT, 'robots.txt'), `User-agent: *\nDisallow: /admin/\nSitemap: ${SIT
 
 // ---- Is the live site already up to date? ------------------------------------------------------
 const fingerprint = createHash('sha256')
-  .update(JSON.stringify([VERSION, SITE, rows.map((a) => [a.slug, a.title, a.excerpt, a.author_name, a.cover_image_url, a.cover_image_alt, a.updated_at])]))
+  .update(JSON.stringify([VERSION, UNDER_CONSTRUCTION, SITE, rows.map((a) => [a.slug, a.title, a.excerpt, a.author_name, a.cover_image_url, a.cover_image_alt, a.updated_at])]))
   .digest('hex');
 write(join(OUT, 'a', 'manifest.json'), JSON.stringify({ fingerprint, articles: rows.map((a) => ({ slug: a.slug, version: a.updated_at })) }));
 let liveFingerprint = null;
@@ -171,6 +175,20 @@ try {
   if (r.ok) liveFingerprint = (await r.json()).fingerprint;
 } catch {}
 const deploy = process.env.FORCE_DEPLOY === 'true' || liveFingerprint !== fingerprint;
+
+// ---- Under construction: replace every public page --------------------------------------------
+if (UNDER_CONSTRUCTION) {
+  const { readdirSync, statSync, rmSync } = await import('node:fs');
+  const holding = readFileSync('share/under-construction.html', 'utf8');
+  const walk = (dir) => readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
+  for (const file of walk(OUT)) {
+    if (!file.endsWith('.html')) continue;
+    if (file.startsWith(join(OUT, 'admin') + '/')) continue; // Sir's editor stays
+    writeFileSync(file, holding);
+  }
+  rmSync(join(OUT, 'sitemap.xml'), { force: true });
+  writeFileSync(join(OUT, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+}
 
 console.log(`Unpacked ${unpacked} files; page size ${(base.length / 1e6).toFixed(2)} MB; ${rows.length} article page(s). Live site ${deploy ? 'needs an update' : 'is already up to date'}.`);
 if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `deploy=${deploy}\n`);
