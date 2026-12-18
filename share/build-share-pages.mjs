@@ -62,6 +62,30 @@ for (const [path, value] of Object.entries(bundle.assets)) {
 const packedJson = JSON.stringify(bundle).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, (c) => (c === '\u2028' ? '\\u2028' : '\\u2029'));
 const base = source.slice(0, start) + packedJson + source.slice(end);
 
+// While under construction the admin page carries only the editor: every other address opened
+// from inside it (e.g. /admin/#/about/) shows the Under Construction page, and the home page
+// that normally sits in the page for visitors without JavaScript is swapped for the editor.
+const KEEP_ASSETS = new Set(['/images/inicio-mark-2026.svg', '/favicon-2026.svg', '/fonts/manrope-latin.woff2']);
+let adminBase = base;
+if (UNDER_CONSTRUCTION) {
+  const holding = readFileSync('share/under-construction.html', 'utf8');
+  const admin = bundle.pages['/admin/'];
+  for (const m of admin.html.matchAll(/data-asset="([^"]+)"/g)) KEEP_ASSETS.add(m[1]);
+  const slim = {
+    ...bundle,
+    pages: {
+      '/admin/': admin,
+      '/404/': { title: 'Under Construction | Inicio HCD', html: `<main id="main-content" tabindex="-1"><iframe title="Under Construction" srcdoc="${esc(holding)}" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#f1f7f4"></iframe></main>` },
+    },
+    assets: Object.fromEntries(Object.entries(bundle.assets).filter(([k]) => KEEP_ASSETS.has(k))),
+  };
+  const slimJson = JSON.stringify(slim).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, (c) => (c === '\u2028' ? '\\u2028' : '\\u2029'));
+  const home = bundle.pages['/'].html;
+  const before = source.slice(0, start);
+  if (!before.includes(home)) throw new Error('index.html: home page markup not found');
+  adminBase = before.replace(home, () => admin.html) + slimJson + source.slice(end);
+}
+
 // Swap the head's title, description, robots and social tags for a page's own.
 function withHead(html, { title, desc, url, robots = 'index,follow', image = DEFAULT_IMAGE, imageAlt = 'Inicio HCD', type = 'website', extra = '' }) {
   const tags = [
@@ -113,7 +137,7 @@ for (const [route, page] of Object.entries(bundle.pages)) {
   if (route === '/404/' || route === '/_article/') continue;
   const url = `${SITE}${route.slice(1)}`;
   const isPrivate = PRIVATE.has(route);
-  const html = withHead(base, {
+  const html = withHead(route === '/admin/' ? adminBase : base, {
     title: unesc(page.title),
     desc: route === '/' ? SITE_DESC : describe(page.html),
     url,
@@ -186,6 +210,9 @@ if (UNDER_CONSTRUCTION) {
     if (file.startsWith(join(OUT, 'admin') + '/')) continue; // Sir's editor stays
     writeFileSync(file, holding);
   }
+  // Photos, the brochure and other files come off the server; only what the holding page and the editor use stays.
+  for (const path of Object.keys(bundle.assets)) if (!KEEP_ASSETS.has(path)) rmSync(join(OUT, path), { force: true });
+  rmSync(join(OUT, 'licenses', 'IMAGE-SOURCES-2026-12-10.json'), { force: true }); // the photos it lists are gone
   rmSync(join(OUT, 'sitemap.xml'), { force: true });
   writeFileSync(join(OUT, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 }
