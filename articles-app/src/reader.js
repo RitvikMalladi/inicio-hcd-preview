@@ -44,7 +44,7 @@ function emptyState() {
   return h('div', { className: 'ia-empty ia-empty-public' }, [
     h('h2', { text: 'New perspectives are on their way.' }),
     h('p', { text: 'Articles on business performance, leadership and the way organisations work will appear here as they are published.' }),
-    h('a', { href: useHash() ? '#/contact/' : '/contact/', className: 'ia-text-link', text: 'Tell us about your business' }),
+    h('a', { href: useHash() ? '#/contact/' : '/contact/', className: 'ia-text-link', text: 'Tell Us About Your Business' }),
   ]);
 }
 

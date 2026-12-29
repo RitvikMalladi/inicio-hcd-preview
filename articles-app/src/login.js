@@ -41,7 +41,7 @@ export function renderLogin({ sb, onSignedIn, message }) {
       h('div', { className: 'ia-input-icon' }, [icon(Lock, 18), password, eyeBtn]),
       caps,
     ]),
-    h('label', { className: 'ia-check', htmlFor: remember.id }, [remember, h('span', { text: 'Keep me signed in on this device' })]),
+    h('label', { className: 'ia-check', htmlFor: remember.id }, [remember, h('span', { text: 'Keep Me Signed In On This Device' })]),
     submit,
     h('p', { className: 'ia-hint ia-center' }, [
       'Forgot your password? Ask the website administrator to reset it. ',

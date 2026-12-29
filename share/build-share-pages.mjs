@@ -26,7 +26,7 @@ const PRIVATE = new Set(['/admin/', '/404/', '/_article/']);
 // Under construction: while true, every public address shows share/under-construction.html
 // and search engines are told to stay away. /admin/ keeps working so articles can still be written.
 // Set to false to show the full website again.
-const UNDER_CONSTRUCTION = true;
+const UNDER_CONSTRUCTION = false;
 const SITE_DESC = 'Inicio HCD helps owner-led businesses build robust processes, capable people and scalable performance.';
 
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
